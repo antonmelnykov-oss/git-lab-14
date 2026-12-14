@@ -20,7 +20,7 @@ class Character {
   }
 
   isAlive() {
-    return this.#health > 0;
+    return this.#health > 1;
   }
 
   showStatus(title) {
