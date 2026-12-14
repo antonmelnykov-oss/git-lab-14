@@ -1,59 +1,73 @@
-const player = {
-  name: "Герой",
-  health: 100,
-  attackPower: 20
-};
+class Character {
+  #health;
 
-const monster = {
-  name: "Гоблін",
-  health: 80,
-  attackPower: 15
-};
+  constructor(name, health, attackPower) {
+    this.name = name;
+    this.#health = health;
+    this.attackPower = attackPower;
+  }
 
-const inventory = ["меч", "щит", "зілля здоров'я"];
+  get health() {
+    return this.#health;
+  }
 
-function showStatus() {
-  console.log(`Гравець: ${player.name}`);
-  console.log(`Здоров'я: ${player.health} HP`);
-  console.log(`\nМонстр: ${monster.name}`);
-  console.log(`Здоров'я: ${monster.health} HP`);
-}
+  attack(target) {
+    target.takeDamage(this.attackPower);
+  }
 
-function attack(attacker, target) {
-  target.health -= attacker.attackPower;
+  takeDamage(damage) {
+    this.#health = Math.max(this.#health - damage, 0);
+  }
 
-  if (target.health < 0) {
-    target.health = 0;
+  isAlive() {
+    return this.#health > 0;
+  }
+
+  showStatus(title) {
+    console.log(`${title}: ${this.name}`);
+    console.log(`Здоров'я: ${this.health} HP`);
   }
 }
 
-function monsterAttack() {
-  const shieldBonus = inventory.includes("щит") ? 5 : 0;
-  const damage = monster.attackPower - shieldBonus;
+class Player extends Character {
+  constructor(name) {
+    super(name, 100, 20);
+    this.inventory = ["меч", "щит", "зілля здоров'я"];
+  }
 
-  player.health -= damage;
-
-  if (player.health < 0) {
-    player.health = 0;
+  takeDamage(damage) {
+    const shieldBonus = this.inventory.includes("щит") ? 5 : 0;
+    super.takeDamage(Math.max(damage - shieldBonus, 0));
   }
 }
+
+class Monster extends Character {
+  constructor(name) {
+    super(name, 80, 15);
+  }
+}
+
+const player = new Player("Герой");
+const monster = new Monster("Гоблін");
 
 console.log("Гра «Битва з монстром»");
-console.log(`Інвентар: ${inventory.join(", ")}\n`);
-showStatus();
+console.log(`Інвентар: ${player.inventory.join(", ")}\n`);
+player.showStatus("Гравець");
+console.log();
+monster.showStatus("Монстр");
 
 let round = 1;
 
-while (player.health > 0 && monster.health > 0) {
+while (player.isAlive() && monster.isAlive()) {
   console.log(`\n=== Раунд ${round} ===`);
 
-  console.log(`Герой атакує монстра!`);
-  attack(player, monster);
+  console.log("Герой атакує монстра!");
+  player.attack(monster);
   console.log(`Здоров'я монстра: ${monster.health} HP`);
 
-  if (monster.health > 0) {
-    console.log(`\nМонстр атакує героя!`);
-    monsterAttack();
+  if (monster.isAlive()) {
+    console.log("\nМонстр атакує героя!");
+    monster.attack(player);
     console.log(`Здоров'я героя: ${player.health} HP`);
   }
 
@@ -62,7 +76,7 @@ while (player.health > 0 && monster.health > 0) {
 
 console.log("\n=== Кінець гри ===");
 
-if (player.health > 0) {
+if (player.isAlive()) {
   console.log("🏆 Перемога!");
   console.log(`${player.name} переміг монстра!`);
 } else {
